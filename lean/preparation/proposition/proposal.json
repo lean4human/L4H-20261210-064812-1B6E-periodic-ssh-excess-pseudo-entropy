@@ -1,0 +1,115 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Consider a periodic Su–Schrieffer–Heeger (SSH) chain of $N$ unit cells. In the spinless fermionic Fock space, write $a_m$ and $b_m$ for the annihilation operators of the two modes in cell $m$. With intercell hopping $w=1$ and $a_{N+1}=a_1$, the Hamiltonian at intracell hopping $v\\in\\mathbb R$ is\n$$\nH(v)=v\\sum_{m=1}^N(b_m^\\dagger a_m+a_m^\\dagger b_m)\n     +\\sum_{m=1}^N(a_{m+1}^\\dagger b_m+b_m^\\dagger a_{m+1}).\n$$",
+      "id": "periodic-hamiltonian",
+      "lean_fragment": "/-- The single-particle hopping matrix of the ring, with intercell hopping one. -/\nnoncomputable def PeriodicSSH.hopping (N : ℕ) (v : ℝ) : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ :=\n  fun i j =>\n    (if i.val / 2 = j.val / 2 ∧ i ≠ j then v else 0) +\n    (if (i.val % 2 = 1 ∧ j.val = (i.val + 1) % (2 * N)) ∨\n        (j.val % 2 = 1 ∧ i.val = (j.val + 1) % (2 * N)) then 1 else 0)\n\nnoncomputable def PeriodicSSH.hamiltonian (N : ℕ) (v : ℝ) : PeriodicSSH.Operator (2 * N) :=\n  ∑ i, ∑ j, ((PeriodicSSH.hopping N v i j : ℝ) : ℂ) •\n    ((PeriodicSSH.annihilator i)ᴴ * PeriodicSSH.annihilator j)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $A$ be the first $L$ complete cells, where $1\\le L<N$, and let $B$ contain the remaining modes. For each $i=1,2$, let $\\psi_i$ be a nonzero ground-state vector of $H(v_i)$ in the $N$-particle sector. Assume $\\langle\\psi_2\\mid\\psi_1\\rangle\\ne 0$ and that both hoppings lie in the same gapped phase, either $|v_1|<1$ and $|v_2|<1$ (topological) or $|v_1|>1$ and $|v_2|>1$ (trivial).",
+      "id": "subsystem",
+      "lean_fragment": "/-- Trace out the modes after the first L complete unit cells. -/\nnoncomputable def PeriodicSSH.reduce {N L : ℕ} (h : 2 * L ≤ 2 * N)\n    (X : PeriodicSSH.Operator (2 * N)) : PeriodicSSH.Operator (2 * L) :=\n  fun a b => ∑ x, ∑ y,\n    if (∀ i : Fin (2 * L), x (Fin.castLE h i) = a i) ∧\n        (∀ i : Fin (2 * L), y (Fin.castLE h i) = b i) ∧\n        (∀ k : Fin (2 * N), 2 * L ≤ k.val → x k = y k) then X x y else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The occupation basis is ordered by cell, with the $a_m$ mode before the $b_m$ mode. Half filling means exactly $N$ fermions in $2N$ modes. The ground-state condition minimizes the energy Rayleigh quotient over all nonzero vectors in this particle sector.",
+      "id": "half-filled-ground-states",
+      "lean_fragment": "/-- A nonzero N-particle vector minimizing the Rayleigh quotient in its particle sector. -/\ndef PeriodicSSH.IsHalfFilledGroundState (N : ℕ) (v : ℝ)\n    (ψ : PeriodicSSH.Assignment (2 * N) → ℂ) : Prop :=\n  ψ ≠ 0 ∧ PeriodicSSH.numberOperator (2 * N) *ᵥ ψ = (N : ℂ) • ψ ∧\n  ∀ φ : PeriodicSSH.Assignment (2 * N) → ℂ,\n    φ ≠ 0 → PeriodicSSH.numberOperator (2 * N) *ᵥ φ = (N : ℂ) • φ →\n      (star ψ ⬝ᵥ (PeriodicSSH.hamiltonian N v *ᵥ ψ)).re * (star φ ⬝ᵥ φ).re ≤\n        (star φ ⬝ᵥ (PeriodicSSH.hamiltonian N v *ᵥ φ)).re * (star ψ ⬝ᵥ ψ).re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $A$ be the first $L$ complete cells, where $1\\le L<N$, and let $B$ contain the remaining modes. For each $i=1,2$, let $\\psi_i$ be a nonzero ground-state vector of $H(v_i)$ in the $N$-particle sector. Assume $\\langle\\psi_2\\mid\\psi_1\\rangle\\ne 0$ and that both hoppings lie in the same gapped phase, either $|v_1|<1$ and $|v_2|<1$ (topological) or $|v_1|>1$ and $|v_2|>1$ (trivial).",
+      "id": "same-phase-and-overlap",
+      "lean_fragment": "  ∀ (N L : ℕ) (h : 2 * L ≤ 2 * N), 1 ≤ L → L < N → ∀ v₁ v₂ : ℝ,\n    ((|v₁| < 1 ∧ |v₂| < 1) ∨ (1 < |v₁| ∧ 1 < |v₂|)) →\n    ∀ ψ₁ ψ₂ : PeriodicSSH.Assignment (2 * N) → ℂ,\n      PeriodicSSH.IsHalfFilledGroundState N v₁ ψ₁ →\n      PeriodicSSH.IsHalfFilledGroundState N v₂ ψ₂ →\n      star ψ₂ ⬝ᵥ ψ₁ ≠ 0 → PeriodicSSH.averagedExcess h ψ₁ ψ₂ ≤ 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Define the reduced transition matrix and reduced density matrices by\n$$\nT_A=\\operatorname{Tr}_B\\left(\\frac{|\\psi_1\\rangle\\langle\\psi_2|}{\\langle\\psi_2\\mid\\psi_1\\rangle}\\right),\n\\qquad\n\\rho_A^{(i)}=\\operatorname{Tr}_B\\left(\\frac{|\\psi_i\\rangle\\langle\\psi_i|}{\\langle\\psi_i\\mid\\psi_i\\rangle}\\right).\n$$",
+      "id": "normalized-reduced-matrices",
+      "lean_fragment": "noncomputable def PeriodicSSH.averagedExcess {N L : ℕ} (h : 2 * L ≤ 2 * N)\n    (ψ₁ ψ₂ : PeriodicSSH.Assignment (2 * N) → ℂ) : ℝ :=\n  (PeriodicSSH.matrixEntropy\n    (PeriodicSSH.reduce h ((star ψ₂ ⬝ᵥ ψ₁)⁻¹ • Matrix.vecMulVec ψ₁ (star ψ₂)))).re -\n  ((PeriodicSSH.matrixEntropy\n    (PeriodicSSH.reduce h ((star ψ₁ ⬝ᵥ ψ₁)⁻¹ • Matrix.vecMulVec ψ₁ (star ψ₁)))).re +\n   (PeriodicSSH.matrixEntropy\n    (PeriodicSSH.reduce h ((star ψ₂ ⬝ᵥ ψ₂)⁻¹ • Matrix.vecMulVec ψ₂ (star ψ₂)))).re) / 2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a matrix $X$, let $S(X)=-\\sum_\\lambda\\lambda\\log\\lambda$, where its eigenvalues are counted with algebraic multiplicity. Use the principal complex logarithm and the convention $0\\log 0=0$.",
+      "id": "spectral-entropy",
+      "lean_fragment": "/-- Spectral entropy with algebraic multiplicities and the principal complex logarithm. -/\nnoncomputable def PeriodicSSH.matrixEntropy {n : Type*} [Fintype n] [DecidableEq n]\n    (X : Matrix n n ℂ) : ℂ :=\n  (X.charpoly.roots.map (fun z => -(z * Complex.log z))).sum",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Must the averaged excess pseudo entropy satisfy\n$$\n\\Delta S_{12}=\\operatorname{Re} S(T_A)-\\frac{S(\\rho_A^{(1)})+S(\\rho_A^{(2)})}{2}\\le 0\n$$\nfor every such $N,L,v_1,v_2,\\psi_1,\\psi_2$?",
+      "id": "universal-nonpositivity",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (N L : ℕ) (h : 2 * L ≤ 2 * N), 1 ≤ L → L < N → ∀ v₁ v₂ : ℝ,\n    ((|v₁| < 1 ∧ |v₂| < 1) ∨ (1 < |v₁| ∧ 1 < |v₂|)) →\n    ∀ ψ₁ ψ₂ : PeriodicSSH.Assignment (2 * N) → ℂ,\n      PeriodicSSH.IsHalfFilledGroundState N v₁ ψ₁ →\n      PeriodicSSH.IsHalfFilledGroundState N v₂ ψ₂ →\n      star ψ₂ ⬝ᵥ ψ₁ ≠ 0 → PeriodicSSH.averagedExcess h ψ₁ ψ₂ ≤ 0",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-edaf829f67642b576e22feb3d2e75b6584aa89d9",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target gives the periodic inequality a definite finite-volume statement for half-filled states and the first L complete cells. The fixed upstream refutation supplies an admissible positive excess.",
+      "credit": "Mollabashi, Shiba, Takayanagi, Tamaoka and Wei are credited in §IV [25, 26] with the general same-phase conjecture. Kharel, Limbu, Khatri, Khanal and Adhikari give the periodic SSH all-sizes assertion in §VI of arXiv:2606.29311v1. TrureTuring records the Lean refutation for the first-L-complete-cells formulation.",
+      "motivation": "The sign of the averaged excess pseudo entropy was proposed as a way to distinguish SSH ground states in the same bulk phase from pairs that cross a phase boundary.",
+      "statement": "Consider a periodic Su–Schrieffer–Heeger (SSH) chain of $N$ unit cells. In the spinless fermionic Fock space, write $a_m$ and $b_m$ for the annihilation operators of the two modes in cell $m$. With intercell hopping $w=1$ and $a_{N+1}=a_1$, the Hamiltonian at intracell hopping $v\\in\\mathbb R$ is\n$$\nH(v)=v\\sum_{m=1}^N(b_m^\\dagger a_m+a_m^\\dagger b_m)\n     +\\sum_{m=1}^N(a_{m+1}^\\dagger b_m+b_m^\\dagger a_{m+1}).\n$$\n\nLet $A$ be the first $L$ complete cells, where $1\\le L<N$, and let $B$ contain the remaining modes. For each $i=1,2$, let $\\psi_i$ be a nonzero ground-state vector of $H(v_i)$ in the $N$-particle sector. Assume $\\langle\\psi_2\\mid\\psi_1\\rangle\\ne 0$ and that both hoppings lie in the same gapped phase, either $|v_1|<1$ and $|v_2|<1$ (topological) or $|v_1|>1$ and $|v_2|>1$ (trivial).\n\nDefine the reduced transition matrix and reduced density matrices by\n$$\nT_A=\\operatorname{Tr}_B\\left(\\frac{|\\psi_1\\rangle\\langle\\psi_2|}{\\langle\\psi_2\\mid\\psi_1\\rangle}\\right),\n\\qquad\n\\rho_A^{(i)}=\\operatorname{Tr}_B\\left(\\frac{|\\psi_i\\rangle\\langle\\psi_i|}{\\langle\\psi_i\\mid\\psi_i\\rangle}\\right).\n$$\nFor a matrix $X$, let $S(X)=-\\sum_\\lambda\\lambda\\log\\lambda$, where its eigenvalues are counted with algebraic multiplicity. Use the principal complex logarithm and the convention $0\\log 0=0$.\n\nMust the averaged excess pseudo entropy satisfy\n$$\n\\Delta S_{12}=\\operatorname{Re} S(T_A)-\\frac{S(\\rho_A^{(1)})+S(\\rho_A^{(2)})}{2}\\le 0\n$$\nfor every such $N,L,v_1,v_2,\\psi_1,\\psi_2$?",
+      "title": "Same-phase excess pseudo-entropy non-positivity in the periodic Su–Schrieffer–Heeger model"
+    },
+    "zh": {
+      "contribution": "冻结题面把周期链的全尺寸断言表为半填充态和前 L 个完整晶胞上的全称不等式。固定上游声明给出符合全部前提的正超额反例。",
+      "credit": "第 IV 节将通用同相猜想归于参考文献 [25, 26] 的 Mollabashi、Shiba、Takayanagi、Tamaoka 与 Wei。Kharel、Limbu、Khatri、Khanal 与 Adhikari 在 arXiv:2606.29311v1 第 VI 节提出周期 SSH 全尺寸断言。TrureTuring 登记了前 L 个完整晶胞版本的 Lean 否证。",
+      "motivation": "论文以平均超额伪熵的符号辨识 SSH 基态所处的拓扑相，同相情形对应非正性的猜想。",
+      "statement": "考虑由 $N$ 个晶胞组成的周期 Su–Schrieffer–Heeger（SSH）链。在无自旋费米子 Fock 空间中，记第 $m$ 个晶胞的两个模式的湮灭算符为 $a_m$ 和 $b_m$。取胞间跃迁振幅 $w=1$，并令 $a_{N+1}=a_1$。胞内跃迁振幅为 $v\\in\\mathbb R$ 时，哈密顿量为\n$$\nH(v)=v\\sum_{m=1}^N(b_m^\\dagger a_m+a_m^\\dagger b_m)\n     +\\sum_{m=1}^N(a_{m+1}^\\dagger b_m+b_m^\\dagger a_{m+1}).\n$$\n\n取前 $L$ 个完整晶胞为子系统 $A$，其中 $1\\le L<N$，其余模式组成 $B$。对 $i=1,2$，令 $\\psi_i$ 为 $H(v_i)$ 在 $N$ 粒子扇区中的非零基态向量。假设 $\\langle\\psi_2\\mid\\psi_1\\rangle\\ne 0$，且两个跃迁振幅处于同一有隙相，即 $|v_1|<1$ 且 $|v_2|<1$（拓扑相），或 $|v_1|>1$ 且 $|v_2|>1$（平庸相）。\n\n定义约化跃迁矩阵和约化密度矩阵\n$$\nT_A=\\operatorname{Tr}_B\\left(\\frac{|\\psi_1\\rangle\\langle\\psi_2|}{\\langle\\psi_2\\mid\\psi_1\\rangle}\\right),\n\\qquad\n\\rho_A^{(i)}=\\operatorname{Tr}_B\\left(\\frac{|\\psi_i\\rangle\\langle\\psi_i|}{\\langle\\psi_i\\mid\\psi_i\\rangle}\\right).\n$$\n对矩阵 $X$，令 $S(X)=-\\sum_\\lambda\\lambda\\log\\lambda$，其中各特征值按代数重数计入。取复对数的主值，并约定 $0\\log 0=0$。\n\n对所有上述 $N,L,v_1,v_2,\\psi_1,\\psi_2$，下列平均超额伪熵不等式是否恒成立？\n$$\n\\Delta S_{12}=\\operatorname{Re} S(T_A)-\\frac{S(\\rho_A^{(1)})+S(\\rho_A^{(2)})}{2}\\le 0\n$$",
+      "title": "周期 Su–Schrieffer–Heeger 模型的同相超额伪熵非正性"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-064812-1B6E-periodic-ssh-excess-pseudo-entropy",
+  "review_scope": {
+    "boundary_cases": "The range begins at L = 1 and excludes L = N. Critical hoppings with absolute value one and vanishing overlap are excluded. Zero eigenvalues contribute zero to the spectral sum.",
+    "correspondence": {
+      "conclusion": "The proposition asserts the averaged excess is at most zero for every admissible instance.",
+      "correspondence": "Frozen README clauses identify literal spans matched to Target definitions and the top-level proposition. The Chinese and English publication fields express these same conditions.",
+      "definitions": "The target specifies the periodic hopping Hamiltonian on ordered Fock modes, the half-filled Rayleigh minimizers, the partial trace, and the principal-log spectral entropy.",
+      "hypotheses": "The cell count and subsystem satisfy 1 ≤ L < N. The real hoppings lie in the same strict absolute-value phase, and the two nonzero half-filled ground states have nonzero overlap.",
+      "reviewer": "site-review-Ti0GMRXCi7OEk9DtNGW1Y9sdXIqhSuNiuy8k3WGvf3s",
+      "scope": "The source review addresses the periodic, same-phase question with w fixed at one and a proper initial segment of complete cells. Fig. 5 supplies the periodic numerical comparison at N = 60.",
+      "source_statement": "The question formalizes the same-phase sign in §IV Eq. (21), applied to the periodic all-sizes assertion of §VI, within the first-L-complete-cells scope recorded by TrureTuring."
+    },
+    "dependencies": "The frozen target is expressed using Mathlib matrices and the principal logarithm. A separate solution imports the fixed TrureTuring declaration for the registered claim.",
+    "domains": "N and L are natural cell counts, v₁ and v₂ are real and each state is a complex amplitude vector on Boolean occupations of the 2N ordered modes.",
+    "nonvacuity": "The fixed result supplies three cells and a one-cell subsystem with hoppings 3/8 and 5/8. Its two half-filled ground states satisfy the overlap premise and give a strictly positive excess.",
+    "preparer": "site-publication-edaf829f67642b576e22feb3d2e75b6584aa89d9",
+    "reviewer": "site-review-Ti0GMRXCi7OEk9DtNGW1Y9sdXIqhSuNiuy8k3WGvf3s",
+    "source_sha256": "649116d8dc144758c0fc00088e9591df3e40ba30bb4c05834b146112a26d3993",
+    "target_digest": "ac36d60bf0cbd81fc657a797664221996878f3f50d12b467cc4de531393c4bef"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Pramod Kamal Kharel",
+      "Manghang Limbu",
+      "Nabaraj Khatri",
+      "Ashish Khanal",
+      "Kiran Adhikari"
+    ],
+    "locator": "arXiv:2606.29311v1, §IV, Eq. (21) and the same-phase conjecture (p. 5), and §VI, opening paragraph on periodic chains of all sizes (p. 9).",
+    "path": "README.md",
+    "prior_credit": "The general same-phase conjecture is credited in §IV to Mollabashi, Shiba, Takayanagi, Tamaoka, and Wei ([25, 26]). Kharel, Limbu, Khatri, Khanal, and Adhikari test the conjecture numerically for the SSH model and assert the periodic sign at all system sizes in §VI. TrureTuring gives a formal refutation for the first-L-cells formulation using two topological ground states at N = 3 and L = 1.",
+    "revision": "edaf829f67642b576e22feb3d2e75b6584aa89d9",
+    "sha256": "649116d8dc144758c0fc00088e9591df3e40ba30bb4c05834b146112a26d3993"
+  },
+  "source_digest": "649116d8dc144758c0fc00088e9591df3e40ba30bb4c05834b146112a26d3993",
+  "sources": {
+    "README.md": {
+      "sha256": "649116d8dc144758c0fc00088e9591df3e40ba30bb4c05834b146112a26d3993"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators Matrix ComplexOrder Matrix.Norms.L2Operator\nopen Matrix Polynomial\n\nabbrev PeriodicSSH.Assignment (M : ℕ) := Fin M → Bool\nabbrev PeriodicSSH.Operator (M : ℕ) := Matrix (PeriodicSSH.Assignment M) (PeriodicSSH.Assignment M) ℂ\n\ndef PeriodicSSH.qubitZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]\n\ndef PeriodicSSH.tensorOp {M : ℕ} (w : Fin M → Matrix (Fin 2) (Fin 2) ℂ) :\n    Matrix (Fin M → Fin 2) (Fin M → Fin 2) ℂ :=\n  Matrix.of fun x y => ∏ i, w i (x i) (y i)\n\n/-- Local factors of the Jordan–Wigner annihilator at mode j. -/\nnoncomputable def PeriodicSSH.fermionWord {M : ℕ} (j i : Fin M) : Matrix Bool Bool ℂ :=\n  if i < j then PeriodicSSH.qubitZ.submatrix finTwoEquiv.symm finTwoEquiv.symm\n  else if i = j then Matrix.single false true (1 : ℂ) else 1\n\nnoncomputable def PeriodicSSH.annihilator {M : ℕ} (j : Fin M) : PeriodicSSH.Operator M :=\n  Matrix.submatrix\n    (PeriodicSSH.tensorOp (fun i =>\n      Matrix.submatrix (PeriodicSSH.fermionWord j i) finTwoEquiv finTwoEquiv))\n    (fun (s : PeriodicSSH.Assignment M) (i : Fin M) => finTwoEquiv.symm (s i))\n    (fun (s : PeriodicSSH.Assignment M) (i : Fin M) => finTwoEquiv.symm (s i))\n\nnoncomputable def PeriodicSSH.numberOperator (M : ℕ) : PeriodicSSH.Operator M :=\n  ∑ j : Fin M, (PeriodicSSH.annihilator j)ᴴ * PeriodicSSH.annihilator j\n\n/-- The single-particle hopping matrix of the ring, with intercell hopping one. -/\nnoncomputable def PeriodicSSH.hopping (N : ℕ) (v : ℝ) : Matrix (Fin (2 * N)) (Fin (2 * N)) ℝ :=\n  fun i j =>\n    (if i.val / 2 = j.val / 2 ∧ i ≠ j then v else 0) +\n    (if (i.val % 2 = 1 ∧ j.val = (i.val + 1) % (2 * N)) ∨\n        (j.val % 2 = 1 ∧ i.val = (j.val + 1) % (2 * N)) then 1 else 0)\n\nnoncomputable def PeriodicSSH.hamiltonian (N : ℕ) (v : ℝ) : PeriodicSSH.Operator (2 * N) :=\n  ∑ i, ∑ j, ((PeriodicSSH.hopping N v i j : ℝ) : ℂ) •\n    ((PeriodicSSH.annihilator i)ᴴ * PeriodicSSH.annihilator j)\n\n/-- A nonzero N-particle vector minimizing the Rayleigh quotient in its particle sector. -/\ndef PeriodicSSH.IsHalfFilledGroundState (N : ℕ) (v : ℝ)\n    (ψ : PeriodicSSH.Assignment (2 * N) → ℂ) : Prop :=\n  ψ ≠ 0 ∧ PeriodicSSH.numberOperator (2 * N) *ᵥ ψ = (N : ℂ) • ψ ∧\n  ∀ φ : PeriodicSSH.Assignment (2 * N) → ℂ,\n    φ ≠ 0 → PeriodicSSH.numberOperator (2 * N) *ᵥ φ = (N : ℂ) • φ →\n      (star ψ ⬝ᵥ (PeriodicSSH.hamiltonian N v *ᵥ ψ)).re * (star φ ⬝ᵥ φ).re ≤\n        (star φ ⬝ᵥ (PeriodicSSH.hamiltonian N v *ᵥ φ)).re * (star ψ ⬝ᵥ ψ).re\n\n/-- Trace out the modes after the first L complete unit cells. -/\nnoncomputable def PeriodicSSH.reduce {N L : ℕ} (h : 2 * L ≤ 2 * N)\n    (X : PeriodicSSH.Operator (2 * N)) : PeriodicSSH.Operator (2 * L) :=\n  fun a b => ∑ x, ∑ y,\n    if (∀ i : Fin (2 * L), x (Fin.castLE h i) = a i) ∧\n        (∀ i : Fin (2 * L), y (Fin.castLE h i) = b i) ∧\n        (∀ k : Fin (2 * N), 2 * L ≤ k.val → x k = y k) then X x y else 0\n\n/-- Spectral entropy with algebraic multiplicities and the principal complex logarithm. -/\nnoncomputable def PeriodicSSH.matrixEntropy {n : Type*} [Fintype n] [DecidableEq n]\n    (X : Matrix n n ℂ) : ℂ :=\n  (X.charpoly.roots.map (fun z => -(z * Complex.log z))).sum\n\nnoncomputable def PeriodicSSH.averagedExcess {N L : ℕ} (h : 2 * L ≤ 2 * N)\n    (ψ₁ ψ₂ : PeriodicSSH.Assignment (2 * N) → ℂ) : ℝ :=\n  (PeriodicSSH.matrixEntropy\n    (PeriodicSSH.reduce h ((star ψ₂ ⬝ᵥ ψ₁)⁻¹ • Matrix.vecMulVec ψ₁ (star ψ₂)))).re -\n  ((PeriodicSSH.matrixEntropy\n    (PeriodicSSH.reduce h ((star ψ₁ ⬝ᵥ ψ₁)⁻¹ • Matrix.vecMulVec ψ₁ (star ψ₁)))).re +\n   (PeriodicSSH.matrixEntropy\n    (PeriodicSSH.reduce h ((star ψ₂ ⬝ᵥ ψ₂)⁻¹ • Matrix.vecMulVec ψ₂ (star ψ₂)))).re) / 2\n\ndef wishpool_target_prop : Prop :=\n  ∀ (N L : ℕ) (h : 2 * L ≤ 2 * N), 1 ≤ L → L < N → ∀ v₁ v₂ : ℝ,\n    ((|v₁| < 1 ∧ |v₂| < 1) ∨ (1 < |v₁| ∧ 1 < |v₂|)) →\n    ∀ ψ₁ ψ₂ : PeriodicSSH.Assignment (2 * N) → ℂ,\n      PeriodicSSH.IsHalfFilledGroundState N v₁ ψ₁ →\n      PeriodicSSH.IsHalfFilledGroundState N v₂ ψ₂ →\n      star ψ₂ ⬝ᵥ ψ₁ ≠ 0 → PeriodicSSH.averagedExcess h ψ₁ ψ₂ ≤ 0\n",
+    "state": "preparing",
+    "target_digest": "ac36d60bf0cbd81fc657a797664221996878f3f50d12b467cc4de531393c4bef"
+  },
+  "target_id": "proposition"
+}

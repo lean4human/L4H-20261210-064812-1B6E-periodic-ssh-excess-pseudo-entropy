@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The modulo 2N condition takes the last b mode to the first a mode. The target permits chain lengths N ≥ 2 through the subsystem bounds.",
+      "clause": "periodic-hamiltonian",
+      "conclusion": "The Hermitian hopping operator in the ground-state premises has precisely the two summands of H(v) in the manuscript.",
+      "definitions": "Target lines 15–39 use the ordered Jordan–Wigner modes, sum v within each cell and sum unit intercell hopping in both adjoint directions. This expands the h.c. in §III Eq. (15).",
+      "dependencies": "The frozen Target constructs the operator from Mathlib matrices. The fixed upstream comparison is sshHopping and hamiltonian at lines 33–40.",
+      "hypotheses": "The unit coefficient fixes w = 1 as in the setup of §IV. The intercell condition uses parity of the zero-based mode index.",
+      "nonvacuity": "The registered witness has three cells and uses the ring hoppings at v equal to 3/8 and 5/8.",
+      "quantifiers": "The Hamiltonian is defined for the same natural cell count N and each real intracell hopping v. Frozen indices range over all 2N modes.",
+      "scope_and_credit": "Kharel et al. §III Eq. (15) gives the PBC Hamiltonian. The mode ordering in the manuscript is the occupation basis used by the registered formalization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The lower bound admits L = 1. L = 0 and L = N are excluded. The sum traces all modes outside the selected cells.",
+      "clause": "subsystem",
+      "conclusion": "The matrices appearing in the excess have rows and columns indexed by occupations of exactly the first 2L modes.",
+      "definitions": "In reduce, the two prefix conditions fix the input and output A occupations, and the suffix condition contracts equal B occupations.",
+      "dependencies": "The target uses Fin.castLE and finite matrix sums. Upstream reduce at lines 48–51 has the same prefix and suffix constraints.",
+      "hypotheses": "The proof argument h : 2 * L ≤ 2 * N justifies the Fin prefix embedding and exists for every L < N.",
+      "nonvacuity": "With N = 3 and L = 1 the first two modes are retained, and four modes are traced out in the fixed witness.",
+      "quantifiers": "The first L complete cells are selected for every natural L with 1 ≤ L < N. Both N and L are universally bound at Target lines 72–78.",
+      "scope_and_credit": "The paper defines partial tracing over B in §II Eq. (2). Blueprint Definition 1.8 fixes the proper initial segment of complete cells as the registered scope.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The comparison uses any normalization of the nonzero vectors. The positivity of each nonzero squared norm preserves the inequality when clearing denominators.",
+      "clause": "half-filled-ground-states",
+      "conclusion": "A vector satisfying the predicate minimizes the energy Rayleigh quotient in the prescribed sector, as the manuscript requires for each state.",
+      "definitions": "The two modes of each cell are ordered a then b. The sum of annihilator number terms gives particle number. The predicate cross-multiplies the energy Rayleigh quotient by positive squared norms.",
+      "dependencies": "The target uses the Jordan–Wigner annihilator and number operator at lines 15–28. The upstream ground-state predicate appears at lines 42–46.",
+      "hypotheses": "Both vectors are nonzero and satisfy the number-operator eigenspace condition for eigenvalue N among 2N modes.",
+      "nonvacuity": "The fixed result applies ground38 and ground58 to the two half-filled vectors in the three-cell witness.",
+      "quantifiers": "Each member of the ordered pair ranges over complex occupation amplitudes. The Rayleigh comparison ranges over every nonzero vector in the same N-particle sector.",
+      "scope_and_credit": "The half-filled ground-state setup comes from the numerical setup in §IV. The explicit Rayleigh formulation and ordering fix the occupation-space interpretation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both signs of v are allowed through absolute values. The critical absolute value one and zero overlap fall outside the hypotheses.",
+      "clause": "same-phase-and-overlap",
+      "conclusion": "The non-positivity conclusion applies to the same-phase premises. §IV allows either sign for cross-phase comparisons.",
+      "definitions": "Topological means both absolute values are below one and trivial means both are above one. The overlap is the dot product of star ψ₂ with ψ₁.",
+      "dependencies": "The target uses real absolute values and a complex dot product. Upstream claim lines 64–69 state the same premises.",
+      "hypotheses": "The target tests the two strict alternatives and the ordered nonzero overlap as separate premises.",
+      "nonvacuity": "Both 3/8 and 5/8 are strictly between zero and one. Lines 984–986 of the fixed result supply the phase premise and nonzero overlap.",
+      "quantifiers": "For every real pair v₁, v₂ and every ground-state pair in their sectors, the theorem applies when both hoppings have the same phase and their overlap is nonzero.",
+      "scope_and_credit": "The absolute-value phase split is in §III after Eq. (17), and §II Eq. (1) requires a nonzero overlap.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Nonzero rescaling cancels between the outer product and its denominator. When the two rays coincide their normalized reductions coincide.",
+      "clause": "normalized-reduced-matrices",
+      "conclusion": "The transition entropy is evaluated on the normalized partial trace, and the two self reductions supply the entanglement entropies in the mean.",
+      "definitions": "The transition matrix uses ψ₁ times the conjugate of ψ₂ divided by ⟨ψ₂|ψ₁⟩. Each density matrix divides the corresponding self outer product by its squared norm. All three use reduce h.",
+      "dependencies": "The three matrix expressions in Target lines 65–70 agree with upstream averagedExcess at lines 59–62 under the occupation-basis identification.",
+      "hypotheses": "The transition denominator uses the nonzero overlap premise. The self denominators are nonzero by the two ground-state nonzero conditions.",
+      "nonvacuity": "In the fixed witness both denominators from self overlaps and the ordered transition denominator are nonzero.",
+      "quantifiers": "The reduced matrices are obtained from each admissible ordered pair ψ₁, ψ₂. The density-matrix formula applies to both indices i = 1, 2.",
+      "scope_and_credit": "The reduction and order of bra and ket are anchored in §II Eqs. (1)–(3). The self reductions are the two density matrices listed with Eq. (19) on p. 5.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The factor z makes a zero eigenvalue contribute zero. The frozen spectral definition specifies the principal value for complex eigenvalues.",
+      "clause": "spectral-entropy",
+      "conclusion": "The spectral trace expression implements Eq. (3) where its matrix logarithm is defined. Its real part is taken in the excess, and density-matrix entropies are real.",
+      "definitions": "The sum over charpoly.roots carries algebraic multiplicities. The summand is minus the eigenvalue times its principal complex logarithm.",
+      "dependencies": "Mathlib supplies charpoly.roots and Complex.log. The upstream spectral entropy formula and conventions are at lines 53–57.",
+      "hypotheses": "The target uses finite square matrices over ℂ, and the self reductions of nonzero pure states are positive semidefinite density matrices.",
+      "nonvacuity": "The registered witness has strictly positive eigenvalues in all three reduced matrices, as recorded in the archive route, and gives a strictly positive excess.",
+      "quantifiers": "The entropy is evaluated on each finite complex reduced matrix, summing over all roots of its characteristic polynomial.",
+      "scope_and_credit": "The appendix states the principal branch after Eq. (A45). The frozen spectral formula specifies the convention at zero and uses algebraic multiplicity.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The weak inequality includes equality and permits coincident ground states. The phase and cell-count inequalities are strict as stated.",
+      "clause": "universal-nonpositivity",
+      "conclusion": "The source question and the target both use averaged excess ≤ 0. The fixed result proves the negation of this proposition by strict positivity for one instance.",
+      "definitions": "Target lines 63–70 subtract half the sum of the two density-matrix entropies from the real part of the transition entropy.",
+      "dependencies": "The frozen Target uses Mathlib. The separate Solution invokes the fixed TrureTuring result at the exact first-line upstream revision.",
+      "hypotheses": "The universal comparison is conditional on the proper cell interval, half filling, same gapped phase and nonzero overlap. The bound h follows from L < N.",
+      "nonvacuity": "Lines 971–987 of the fixed declaration give N = 3, L = 1, v₁ = 3/8 and v₂ = 5/8 with excess strictly above zero.",
+      "quantifiers": "The target universally quantifies over N, eligible L, real v₁ and v₂ and every pair of qualifying nonzero vectors with nonzero overlap.",
+      "scope_and_credit": "This is the same-phase periodic claim drawn from §IV Eq. (21) and §VI, with the registered first-L-cell convention. The original generic conjecture is credited to [25, 26].",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "ea32ef94254a1f5ebf2d393b5bd1e755e758ced3db27b00cdbe26fde3d182749",
+  "repository": "lean4human/L4H-20261210-064812-1B6E-periodic-ssh-excess-pseudo-entropy",
+  "reviewer_operation": "site-review-Ti0GMRXCi7OEk9DtNGW1Y9sdXIqhSuNiuy8k3WGvf3s",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The audit covers the periodic Hamiltonian, the cell subsystem, the half-filled ground-state condition, the phase and overlap hypotheses, normalization and partial traces, the spectral logarithm convention, and the universally quantified sign. Each clause has a literal frozen README and Target anchor. The source is arXiv:2606.29311v1, with the bounded subsystem interpretation stated in the registered TrureTuring claim.",
+  "source_digest": "649116d8dc144758c0fc00088e9591df3e40ba30bb4c05834b146112a26d3993",
+  "target_id": "proposition"
+}

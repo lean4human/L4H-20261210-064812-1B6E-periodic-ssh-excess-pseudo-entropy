@@ -9,5 +9,37 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-064812-1B6E-periodic-ssh-excess-pseudo-entropy",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Consider a periodic Su–Schrieffer–Heeger (SSH) chain of $N$ unit cells. In the spinless fermionic Fock space, write $a_m$ and $b_m$ for the annihilation operators of the two modes in cell $m$. With intercell hopping $w=1$ and $a_{N+1}=a_1$, the Hamiltonian at intracell hopping $v\\in\\mathbb R$ is\n$$\nH(v)=v\\sum_{m=1}^N(b_m^\\dagger a_m+a_m^\\dagger b_m)\n     +\\sum_{m=1}^N(a_{m+1}^\\dagger b_m+b_m^\\dagger a_{m+1}).\n$$\n\nLet $A$ be the first $L$ complete cells, where $1\\le L<N$, and let $B$ contain the remaining modes. For each $i=1,2$, let $\\psi_i$ be a nonzero ground-state vector of $H(v_i)$ in the $N$-particle sector. Assume $\\langle\\psi_2\\mid\\psi_1\\rangle\\ne 0$ and that both hoppings lie in the same gapped phase, either $|v_1|<1$ and $|v_2|<1$ (topological) or $|v_1|>1$ and $|v_2|>1$ (trivial).\n\nDefine the reduced transition matrix and reduced density matrices by\n$$\nT_A=\\operatorname{Tr}_B\\left(\\frac{|\\psi_1\\rangle\\langle\\psi_2|}{\\langle\\psi_2\\mid\\psi_1\\rangle}\\right),\n\\qquad\n\\rho_A^{(i)}=\\operatorname{Tr}_B\\left(\\frac{|\\psi_i\\rangle\\langle\\psi_i|}{\\langle\\psi_i\\mid\\psi_i\\rangle}\\right).\n$$\nFor a matrix $X$, let $S(X)=-\\sum_\\lambda\\lambda\\log\\lambda$, where its eigenvalues are counted with algebraic multiplicity. Use the principal complex logarithm and the convention $0\\log 0=0$.\n\nMust the averaged excess pseudo entropy satisfy\n$$\n\\Delta S_{12}=\\operatorname{Re} S(T_A)-\\frac{S(\\rho_A^{(1)})+S(\\rho_A^{(2)})}{2}\\le 0\n$$\nfor every such $N,L,v_1,v_2,\\psi_1,\\psi_2$?",
+          "title": "Same-phase excess pseudo-entropy non-positivity in the periodic Su–Schrieffer–Heeger model",
+          "value": "The proposed sign would rule out a positive excess for two ground states within one gapped phase of the periodic SSH chain."
+        },
+        "zh": {
+          "statement": "考虑由 $N$ 个晶胞组成的周期 Su–Schrieffer–Heeger（SSH）链。在无自旋费米子 Fock 空间中，记第 $m$ 个晶胞的两个模式的湮灭算符为 $a_m$ 和 $b_m$。取胞间跃迁振幅 $w=1$，并令 $a_{N+1}=a_1$。胞内跃迁振幅为 $v\\in\\mathbb R$ 时，哈密顿量为\n$$\nH(v)=v\\sum_{m=1}^N(b_m^\\dagger a_m+a_m^\\dagger b_m)\n     +\\sum_{m=1}^N(a_{m+1}^\\dagger b_m+b_m^\\dagger a_{m+1}).\n$$\n\n取前 $L$ 个完整晶胞为子系统 $A$，其中 $1\\le L<N$，其余模式组成 $B$。对 $i=1,2$，令 $\\psi_i$ 为 $H(v_i)$ 在 $N$ 粒子扇区中的非零基态向量。假设 $\\langle\\psi_2\\mid\\psi_1\\rangle\\ne 0$，且两个跃迁振幅处于同一有隙相，即 $|v_1|<1$ 且 $|v_2|<1$（拓扑相），或 $|v_1|>1$ 且 $|v_2|>1$（平庸相）。\n\n定义约化跃迁矩阵和约化密度矩阵\n$$\nT_A=\\operatorname{Tr}_B\\left(\\frac{|\\psi_1\\rangle\\langle\\psi_2|}{\\langle\\psi_2\\mid\\psi_1\\rangle}\\right),\n\\qquad\n\\rho_A^{(i)}=\\operatorname{Tr}_B\\left(\\frac{|\\psi_i\\rangle\\langle\\psi_i|}{\\langle\\psi_i\\mid\\psi_i\\rangle}\\right).\n$$\n对矩阵 $X$，令 $S(X)=-\\sum_\\lambda\\lambda\\log\\lambda$，其中各特征值按代数重数计入。取复对数的主值，并约定 $0\\log 0=0$。\n\n对所有上述 $N,L,v_1,v_2,\\psi_1,\\psi_2$，下列平均超额伪熵不等式是否恒成立？\n$$\n\\Delta S_{12}=\\operatorname{Re} S(T_A)-\\frac{S(\\rho_A^{(1)})+S(\\rho_A^{(2)})}{2}\\le 0\n$$",
+          "title": "周期 Su–Schrieffer–Heeger 模型的同相超额伪熵非正性",
+          "value": "这一符号判据若成立，周期 SSH 链中属于同一有隙相的两个基态就不会给出正的平均超额伪熵。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Pramod Kamal Kharel",
+          "Manghang Limbu",
+          "Nabaraj Khatri",
+          "Ashish Khanal",
+          "Kiran Adhikari"
+        ],
+        "locator": "arXiv:2606.29311v1, §IV, Eq. (21) and the same-phase conjecture (p. 5), and §VI, opening paragraph on periodic chains of all sizes (p. 9).",
+        "path": "README.md",
+        "prior_credit": "The general same-phase conjecture is credited in §IV to Mollabashi, Shiba, Takayanagi, Tamaoka, and Wei ([25, 26]). Kharel, Limbu, Khatri, Khanal, and Adhikari test the conjecture numerically for the SSH model and assert the periodic sign at all system sizes in §VI. TrureTuring gives a formal refutation for the first-L-cells formulation using two topological ground states at N = 3 and L = 1.",
+        "revision": "edaf829f67642b576e22feb3d2e75b6584aa89d9",
+        "sha256": "649116d8dc144758c0fc00088e9591df3e40ba30bb4c05834b146112a26d3993"
+      },
+      "state": "preparing",
+      "target_digest": "ac36d60bf0cbd81fc657a797664221996878f3f50d12b467cc4de531393c4bef"
+    }
+  }
 }

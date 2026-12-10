@@ -24,6 +24,30 @@
           "value": "这一符号判据若成立，周期 SSH 链中属于同一有隙相的两个基态就不会给出正的平均超额伪熵。"
         }
       },
+      "review": {
+        "boundary_cases": "The range begins at L = 1 and excludes L = N. Critical hoppings with absolute value one and vanishing overlap are excluded. Zero eigenvalues contribute zero to the spectral sum.",
+        "correspondence": {
+          "conclusion": "The proposition asserts the averaged excess is at most zero for every admissible instance.",
+          "correspondence": "Frozen README clauses identify literal spans matched to Target definitions and the top-level proposition. The Chinese and English publication fields express these same conditions.",
+          "definitions": "The target specifies the periodic hopping Hamiltonian on ordered Fock modes, the half-filled Rayleigh minimizers, the partial trace, and the principal-log spectral entropy.",
+          "hypotheses": "The cell count and subsystem satisfy 1 ≤ L < N. The real hoppings lie in the same strict absolute-value phase, and the two nonzero half-filled ground states have nonzero overlap.",
+          "reviewer": "site-review-Ti0GMRXCi7OEk9DtNGW1Y9sdXIqhSuNiuy8k3WGvf3s",
+          "scope": "The source review addresses the periodic, same-phase question with w fixed at one and a proper initial segment of complete cells. Fig. 5 supplies the periodic numerical comparison at N = 60.",
+          "source_statement": "The question formalizes the same-phase sign in §IV Eq. (21), applied to the periodic all-sizes assertion of §VI, within the first-L-complete-cells scope recorded by TrureTuring."
+        },
+        "dependencies": "The frozen target is expressed using Mathlib matrices and the principal logarithm. A separate solution imports the fixed TrureTuring declaration for the registered claim.",
+        "domains": "N and L are natural cell counts, v₁ and v₂ are real and each state is a complex amplitude vector on Boolean occupations of the 2N ordered modes.",
+        "evidence": {
+          "audit_sha256": "6141d4c7a91396b54c005a4da519e8f642bd1229dc039d9b396188577f8623cb",
+          "owner_pull_request": 1,
+          "proposal_sha256": "ea32ef94254a1f5ebf2d393b5bd1e755e758ced3db27b00cdbe26fde3d182749"
+        },
+        "nonvacuity": "The fixed result supplies three cells and a one-cell subsystem with hoppings 3/8 and 5/8. Its two half-filled ground states satisfy the overlap premise and give a strictly positive excess.",
+        "preparer": "site-publication-edaf829f67642b576e22feb3d2e75b6584aa89d9",
+        "reviewer": "site-review-Ti0GMRXCi7OEk9DtNGW1Y9sdXIqhSuNiuy8k3WGvf3s",
+        "source_sha256": "649116d8dc144758c0fc00088e9591df3e40ba30bb4c05834b146112a26d3993",
+        "target_digest": "ac36d60bf0cbd81fc657a797664221996878f3f50d12b467cc4de531393c4bef"
+      },
       "source": {
         "authors": [
           "Pramod Kamal Kharel",
@@ -38,7 +62,7 @@
         "revision": "edaf829f67642b576e22feb3d2e75b6584aa89d9",
         "sha256": "649116d8dc144758c0fc00088e9591df3e40ba30bb4c05834b146112a26d3993"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "ac36d60bf0cbd81fc657a797664221996878f3f50d12b467cc4de531393c4bef"
     }
   }
